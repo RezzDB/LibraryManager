@@ -6,8 +6,8 @@ public class Book extends LibraryItem {
 
     public Book(String title, String author, int year, String genre) {
         super(title, year);
-        this.author = author;
-        this.genre = genre;
+        setAuthor(author);
+        setGenre(genre);
     }
 
     public String getAuthor() {
@@ -15,6 +15,9 @@ public class Book extends LibraryItem {
     }
 
     public void setAuthor(String author) {
+        if (author.isBlank()) {
+            throw new IllegalArgumentException("Author cannot be empty.");
+        }
         this.author = author;
     }
 
@@ -23,10 +26,14 @@ public class Book extends LibraryItem {
     }
 
     public void setGenre(String genre) {
+        if (genre.isBlank()) {
+            throw new IllegalArgumentException("Genre cannot be empty.");
+        }
         this.genre = genre;
     }
 
-    public String getDetails(){
-        return "";
+    public String getDetails() {
+        return "Book\nTitle: " + getTitle() + "\nAuthor: " + author + "\nYear: " + getYear()
+                + "\nGenre: " + genre + "\nStatus: " + getStatus();
     }
 }

@@ -5,7 +5,7 @@ public class Magazine extends LibraryItem {
 
     public Magazine(String title, int year, int issueNumber) {
         super(title, year);
-        this.issueNumber = issueNumber;
+        setIssueNumber(issueNumber);
     }
 
     public int getIssueNumber() {
@@ -13,10 +13,18 @@ public class Magazine extends LibraryItem {
     }
 
     public void setIssueNumber(int issueNumber) {
+        if (issueNumber <= 0) {
+            throw new IllegalArgumentException("Invalid isssue number.");
+        }
         this.issueNumber = issueNumber;
     }
 
+    public String getGenre() {
+        return "Magazine";
+    }
+
     public String getDetails() {
-        return "";
+        return "Magazine\nTitle: " + getTitle() + "\nIssue: " + issueNumber + "\nYear: " + getYear()
+                + "\nStatus: " + getStatus();
     }
 }
