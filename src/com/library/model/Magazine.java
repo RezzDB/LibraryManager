@@ -19,6 +19,10 @@ public class Magazine extends LibraryItem {
         this.issueNumber = issueNumber;
     }
 
+    public String getAuthor() {
+        return "-";
+    }
+
     public String getGenre() {
         return "Magazine";
     }
