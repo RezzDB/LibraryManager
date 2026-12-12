@@ -28,6 +28,8 @@ public class MainFrame extends JFrame {
     private final JTextField yearField = new JTextField();
     private final JComboBox<String> genreBox = new JComboBox<>(new String[]{
             "Fiction", "Non-Fiction", "Science", "History", "Fantasy", "Biography", "Other"});
+    private final JTextField searchField = new JTextField(20);
+    private String keyword = "";
 
     public MainFrame() {
         super("Personal Library Manager");
@@ -65,6 +67,21 @@ public class MainFrame extends JFrame {
             }
         });
 
+        JButton searchButton = new JButton("Search");
+        searchButton.addActionListener(e -> searchItems());
+        searchField.addActionListener(e -> searchItems());
+        JButton clearSearchButton = new JButton("Clear");
+        clearSearchButton.addActionListener(e -> clearSearch());
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        searchPanel.add(new JLabel("Search title/author:"));
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+        searchPanel.add(clearSearchButton);
+
+        JPanel center = new JPanel(new BorderLayout());
+        center.add(searchPanel, BorderLayout.NORTH);
+        center.add(new JScrollPane(table), BorderLayout.CENTER);
+
         JButton addButton = new JButton("Add");
         addButton.addActionListener(e -> {
             if ("Magazine".equals(typeBox.getSelectedItem())) {
@@ -83,7 +100,7 @@ public class MainFrame extends JFrame {
         buttons.add(deleteButton);
 
         add(form, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
 
         refreshTable();
@@ -124,13 +141,12 @@ public class MainFrame extends JFrame {
     }
 
     private void updateItem() {
-        int row = table.getSelectedRow();
-        if (row < 0) {
+        LibraryItem selected = selectedItem();
+        if (selected == null) {
             JOptionPane.showMessageDialog(this, "Please select an item first.",
                     "Nothing selected", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        LibraryItem selected = library.getAll().get(row);
         try {
             int year = Integer.parseInt(yearField.getText().trim());
             LibraryItem updated;
@@ -154,8 +170,8 @@ public class MainFrame extends JFrame {
     }
 
     private void deleteItem() {
-        int row = table.getSelectedRow();
-        if (row < 0) {
+        LibraryItem selected = selectedItem();
+        if (selected == null) {
             JOptionPane.showMessageDialog(this, "Please select an item first.",
                     "Nothing selected", JOptionPane.WARNING_MESSAGE);
             return;
@@ -163,14 +179,33 @@ public class MainFrame extends JFrame {
         int choice = JOptionPane.showConfirmDialog(this, "Delete this item?",
                 "Confirm Delete", JOptionPane.YES_NO_OPTION);
         if (choice == JOptionPane.YES_OPTION) {
-            library.remove(library.getAll().get(row).getId());
+            library.remove(selected.getId());
             refreshTable();
             clearForm();
         }
     }
 
+    private void searchItems() {
+        keyword = searchField.getText();
+        refreshTable();
+    }
+
+    private void clearSearch() {
+        searchField.setText("");
+        keyword = "";
+        refreshTable();
+    }
+
+    private LibraryItem selectedItem() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            return null;
+        }
+        return library.search(keyword).get(row);
+    }
+
     private void showSelectedItem() {
-        LibraryItem item = library.getAll().get(table.getSelectedRow());
+        LibraryItem item = selectedItem();
         titleField.setText(item.getTitle());
         yearField.setText(String.valueOf(item.getYear()));
         if (item instanceof Magazine magazine) {
@@ -194,7 +229,7 @@ public class MainFrame extends JFrame {
 
     private void refreshTable() {
         model.setRowCount(0);
-        for (LibraryItem item : library.getAll()) {
+        for (LibraryItem item : library.search(keyword)) {
             model.addRow(new Object[]{item.getTitle(), item.getAuthor(),
                     item.getYear(), item.getGenre(), item.getStatus()});
         }
