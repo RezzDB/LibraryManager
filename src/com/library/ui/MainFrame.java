@@ -94,10 +94,16 @@ public class MainFrame extends JFrame {
         updateButton.addActionListener(e -> updateItem());
         JButton deleteButton = new JButton("Delete");
         deleteButton.addActionListener(e -> deleteItem());
+        JButton borrowButton = new JButton("Borrow");
+        borrowButton.addActionListener(e -> borrowItem());
+        JButton returnButton = new JButton("Return");
+        returnButton.addActionListener(e -> returnItem());
         JPanel buttons = new JPanel(new FlowLayout());
         buttons.add(addButton);
         buttons.add(updateButton);
         buttons.add(deleteButton);
+        buttons.add(borrowButton);
+        buttons.add(returnButton);
 
         add(form, BorderLayout.NORTH);
         add(center, BorderLayout.CENTER);
@@ -182,6 +188,42 @@ public class MainFrame extends JFrame {
             library.remove(selected.getId());
             refreshTable();
             clearForm();
+        }
+    }
+
+    private void borrowItem() {
+        LibraryItem selected = selectedItem();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an item first.",
+                    "Nothing selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String name = JOptionPane.showInputDialog(this, "Borrower's name:");
+        if (name == null) {
+            return;
+        }
+        try {
+            selected.borrow(name);
+            refreshTable();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void returnItem() {
+        LibraryItem selected = selectedItem();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an item first.",
+                    "Nothing selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            selected.returnItem();
+            refreshTable();
+        } catch (IllegalStateException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
