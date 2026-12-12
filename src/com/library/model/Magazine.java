@@ -14,7 +14,7 @@ public class Magazine extends LibraryItem {
 
     public void setIssueNumber(int issueNumber) {
         if (issueNumber <= 0) {
-            throw new IllegalArgumentException("Invalid isssue number.");
+            throw new IllegalArgumentException("Invalid issue number.");
         }
         this.issueNumber = issueNumber;
     }

@@ -3,12 +3,12 @@ package com.library.model;
 import java.time.Year;
 
 public abstract class LibraryItem implements Borrowable {
-    public static final int MIN_YEAR = 1450;
+    public static final int MIN_YEAR = 0;
 
     private int id;
     private String title;
     private int year;
-    private String borrower; // null means available
+    private String borrower;
 
     protected LibraryItem(String title, int year) {
         setTitle(title);
@@ -58,7 +58,6 @@ public abstract class LibraryItem implements Borrowable {
         return borrower;
     }
 
-    @Override
     public void borrow(String name) {
         if (isBorrowed()) {
             throw new IllegalStateException("This item is already borrowed.");
@@ -69,7 +68,6 @@ public abstract class LibraryItem implements Borrowable {
         borrower = name;
     }
 
-    @Override
     public void returnItem() {
         if (!isBorrowed()) {
             throw new IllegalStateException("This item is not borrowed.");
@@ -77,7 +75,6 @@ public abstract class LibraryItem implements Borrowable {
         borrower = null;
     }
 
-    @Override
     public boolean isBorrowed() {
         return borrower != null;
     }
@@ -86,7 +83,6 @@ public abstract class LibraryItem implements Borrowable {
         return isBorrowed() ? "Borrowed by " + borrower : "Available";
     }
 
-    @Override
     public String toString() {
         return title + " (" + year + ") - " + getStatus();
     }
