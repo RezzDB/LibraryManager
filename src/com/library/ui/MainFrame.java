@@ -14,7 +14,12 @@ import java.awt.GridLayout;
 public class MainFrame extends JFrame {
     private final Library library = new Library();
     private final DefaultTableModel model = new DefaultTableModel(
-            new String[]{"Title", "Author", "Year", "Genre", "Status"}, 0);
+            new String[]{"Title", "Author", "Year", "Genre", "Status"}, 0) {
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    private final JTable table = new JTable(model);
 
     private final JComboBox<String> typeBox = new JComboBox<>(new String[]{"Book", "Magazine"});
     private final JTextField issueField = new JTextField();
@@ -46,23 +51,39 @@ public class MainFrame extends JFrame {
         form.add(issueField);
 
         typeBox.addActionListener(e -> {
-            issueField.setEnabled(typeBox.getSelectedItem().equals("Magazine"));
+            boolean magazine = "Magazine".equals(typeBox.getSelectedItem());
+            authorField.setEnabled(!magazine);
+            genreBox.setEnabled(!magazine);
+            issueField.setEnabled(magazine);
         });
         issueField.setEnabled(false);
 
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
+                showSelectedItem();
+            }
+        });
+
         JButton addButton = new JButton("Add");
         addButton.addActionListener(e -> {
-            if (typeBox.getSelectedItem().equals("Magazine")) {
+            if ("Magazine".equals(typeBox.getSelectedItem())) {
                 addMagazine();
             } else {
                 addBook();
             }
         });
+        JButton updateButton = new JButton("Update");
+        updateButton.addActionListener(e -> updateItem());
+        JButton deleteButton = new JButton("Delete");
+        deleteButton.addActionListener(e -> deleteItem());
         JPanel buttons = new JPanel(new FlowLayout());
         buttons.add(addButton);
+        buttons.add(updateButton);
+        buttons.add(deleteButton);
 
         add(form, BorderLayout.NORTH);
-        add(new JScrollPane(new JTable(model)), BorderLayout.CENTER);
+        add(new JScrollPane(table), BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
 
         refreshTable();
@@ -77,7 +98,7 @@ public class MainFrame extends JFrame {
             refreshTable();
             clearForm();
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Invalid year.",
+            JOptionPane.showMessageDialog(this, "Year must be a whole number.",
                     "Error", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
@@ -89,19 +110,7 @@ public class MainFrame extends JFrame {
         try {
             int year = Integer.parseInt(yearField.getText().trim());
             int issue = Integer.parseInt(issueField.getText().trim());
-            String author = authorField.getText().trim();
-            String genre = (String) genreBox.getSelectedItem();
-            if (author.isEmpty()) {
-                throw new IllegalArgumentException("Author cannot be empty.");
-            }
-            Magazine magazine = new Magazine(titleField.getText(), year, issue) {
-                public String getAuthor() {
-                    return author;
-                }
-                public String getGenre() {
-                    return genre;
-                }
-            };
+            Magazine magazine = new Magazine(titleField.getText(), year, issue);
             library.add(magazine);
             refreshTable();
             clearForm();
@@ -111,6 +120,66 @@ public class MainFrame extends JFrame {
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void updateItem() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an item first.",
+                    "Nothing selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        LibraryItem selected = library.getAll().get(row);
+        try {
+            int year = Integer.parseInt(yearField.getText().trim());
+            LibraryItem updated;
+            if ("Magazine".equals(typeBox.getSelectedItem())) {
+                int issue = Integer.parseInt(issueField.getText().trim());
+                updated = new Magazine(titleField.getText(), year, issue);
+            } else {
+                updated = new Book(titleField.getText(), authorField.getText(),
+                        year, (String) genreBox.getSelectedItem());
+            }
+            library.update(selected.getId(), updated);
+            refreshTable();
+            clearForm();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Year and issue number must be whole numbers.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void deleteItem() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an item first.",
+                    "Nothing selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(this, "Delete this item?",
+                "Confirm Delete", JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.YES_OPTION) {
+            library.remove(library.getAll().get(row).getId());
+            refreshTable();
+            clearForm();
+        }
+    }
+
+    private void showSelectedItem() {
+        LibraryItem item = library.getAll().get(table.getSelectedRow());
+        titleField.setText(item.getTitle());
+        yearField.setText(String.valueOf(item.getYear()));
+        if (item instanceof Magazine magazine) {
+            typeBox.setSelectedItem("Magazine");
+            issueField.setText(String.valueOf(magazine.getIssueNumber()));
+        } else {
+            typeBox.setSelectedItem("Book");
+            authorField.setText(item.getAuthor());
+            genreBox.setSelectedItem(item.getGenre());
         }
     }
 
